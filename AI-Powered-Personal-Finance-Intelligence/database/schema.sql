@@ -1,0 +1,34 @@
+CREATE TABLE IF NOT EXISTS categories (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(80) NOT NULL UNIQUE,
+  kind VARCHAR(20) NOT NULL CHECK (kind IN ('INCOME','EXPENSE'))
+);
+CREATE TABLE IF NOT EXISTS transactions (
+  id BIGSERIAL PRIMARY KEY,
+  title VARCHAR(160) NOT NULL,
+  amount NUMERIC(14,2) NOT NULL CHECK (amount > 0),
+  type VARCHAR(20) NOT NULL CHECK (type IN ('INCOME','EXPENSE')),
+  category_id BIGINT NOT NULL REFERENCES categories(id),
+  transaction_date DATE NOT NULL,
+  notes TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS budgets (
+  id BIGSERIAL PRIMARY KEY,
+  category_id BIGINT NOT NULL REFERENCES categories(id),
+  month DATE NOT NULL,
+  limit_amount NUMERIC(14,2) NOT NULL CHECK (limit_amount > 0),
+  UNIQUE(category_id, month)
+);
+
+CREATE TABLE IF NOT EXISTS investments (
+  id BIGSERIAL PRIMARY KEY, name VARCHAR(120) NOT NULL,
+  investment_type VARCHAR(40) NOT NULL, invested_amount NUMERIC(14,2) NOT NULL,
+  current_value NUMERIC(14,2), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS recurring_payments (
+  id BIGSERIAL PRIMARY KEY, name VARCHAR(120) NOT NULL,
+  payment_type VARCHAR(20) NOT NULL CHECK (payment_type IN ('SIP','EMI','SUBSCRIPTION')),
+  amount NUMERIC(14,2) NOT NULL, due_date DATE, frequency VARCHAR(20) DEFAULT 'MONTHLY',
+  active BOOLEAN DEFAULT TRUE
+);
